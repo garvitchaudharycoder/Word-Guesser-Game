@@ -1,0 +1,184 @@
+/* word_guesser.c
+ Simple console Word Guesser Game
+ Author: Garvit Chaudhary (25BAI10055)
+ */
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+ #include <time.h>
+ #include <ctype.h>
+ #define MAX_ATTEMPTS 6
+ #define MAX_WORDS 10
+ #define MAX_WORD_LEN 20
+ void initGame(char secret[], char display[], 
+              char guessed[], int *attempts);
+ void displayGame(char display[], int attempts, 
+                 char guessed[], int guessedCount);
+ char getGuess(char guessed[], int *guessedCount);
+ int processGuess(char secret[], char display[], 
+                 char guess);
+ int isWinner(char secret[], char display[]);
+ void clearScreen(void);
+ int main(void) {
+    char words[MAX_WORDS][MAX_WORD_LEN] = {
+        "PROGRAMMING",
+        "COMPUTER",
+        "ALGORITHM",
+        "DATABASE",
+        "FUNCTION",
+        "VARIABLE",
+        "POINTER",
+        "COMPILER",
+        "DEBUGGING",
+        "STRUCTURE"
+    };
+    
+    char secretWord[MAX_WORD_LEN];
+    char displayWord[MAX_WORD_LEN];
+    char guessedLetters[26];
+    int attempts = MAX_ATTEMPTS;
+    int guessedCount = 0;
+    char playAgain = 'y';
+    
+    srand(time(NULL));
+    
+    while (playAgain == 'y' || playAgain == 'Y') {
+        initGame(secretWord, displayWord, 
+                 guessedLetters, &attempts);
+        guessedCount = 0;
+        
+        while (attempts > 0 && 
+               !isWinner(secretWord, displayWord)) {
+            clearScreen();
+            displayGame(displayWord, attempts, 
+                        guessedLetters, guessedCount);
+            
+            char guess = getGuess(guessedLetters, 
+                                  &guessedCount);
+            
+            if (!processGuess(secretWord, displayWord, 
+                              guess)) {
+                attempts--;
+            }
+        }
+        
+        clearScreen();
+        displayGame(displayWord, attempts, 
+                    guessedLetters, guessedCount);
+        
+        if (isWinner(secretWord, displayWord)) {
+            printf("\nCongratulations! You won!\n");
+            printf("The word was: %s\n", secretWord);
+        } else {
+            printf("\nGame Over! You lost!\n");
+            printf("The word was: %s\n", secretWord);
+        }
+        
+        printf("\nPlay again? (y/n): ");
+        scanf(" %c", &playAgain);
+    }
+    
+    printf("Thanks for playing! Goodbye.\n");
+    return 0;
+ }
+ void initGame(char secret[], char display[], 
+              char guessed[], int *attempts) {
+    char words[MAX_WORDS][MAX_WORD_LEN] = {
+        "PROGRAMMING",
+        "COMPUTER",
+        "ALGORITHM",
+        "DATABASE",
+        "FUNCTION",
+        "VARIABLE",
+        "POINTER",
+        "COMPILER",
+        "DEBUGGING",
+        "STRUCTURE"
+    };
+    
+    int randomIndex = rand() % MAX_WORDS;
+    strcpy(secret, words[randomIndex]);
+    
+    for (int i = 0; i < strlen(secret); i++) {
+        display[i] = '_';
+    }
+    display[strlen(secret)] = '\0';
+    
+    memset(guessed, 0, 26);
+    *attempts = MAX_ATTEMPTS;
+ }
+ void displayGame(char display[], int attempts, 
+                 char guessed[], int guessedCount) {
+    printf("\n========== WORD GUESSER GAME ==========\n\n");
+    printf("Word: ");
+    for (int i = 0; i < strlen(display); i++) {
+        printf("%c ", display[i]);
+    }
+    printf("\n\n");
+    printf("Attempts Remaining: %d\n", attempts);
+    printf("Guessed Letters: ");
+    for (int i = 0; i < guessedCount; i++) {
+        printf("%c ", guessed[i]);
+    }
+    printf("\n\n");
+ }
+ char getGuess(char guessed[], int *guessedCount) {
+    char guess;
+    int valid = 0;
+    int found = 0;
+    
+    while (!valid) {
+        printf("Enter a letter (a-z): ");
+        scanf(" %c", &guess);
+        guess = toupper(guess);
+        
+        if (guess < 'A' || guess > 'Z') {
+            printf("Invalid input. Please enter a "
+                   "letter a-z.\n");
+            continue;
+        }
+        
+        found = 0;
+        for (int i = 0; i < *guessedCount; i++) {
+            if (guessed[i] == guess) {
+                found = 1;
+                break;
+            }
+        }
+        
+        if (found) {
+            printf("Letter already guessed. "
+                   "Try another.\n");
+            continue;
+        }
+        
+        guessed[*guessedCount] = guess;
+        (*guessedCount)++;
+        valid = 1;
+    }
+    
+    return guess;
+ }
+ int processGuess(char secret[], char display[], 
+                 char guess) {
+    int found = 0;
+    
+    for (int i = 0; i < strlen(secret); i++) {
+        if (secret[i] == guess) {
+            display[i] = guess;
+            found = 1;
+        }
+    }
+    
+    return found;
+ }
+ int isWinner(char secret[], char display[]) {
+    return strcmp(secret, display) == 0;
+ }
+ void clearScreen(void) {
+    #if defined(_WIN32) || defined(_WIN64)
+    system("cls");
+    #else
+    system("clear");
+    #endif
+ }
